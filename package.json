@@ -1,0 +1,51 @@
+{
+  "name": "solv-vscode",
+  "displayName": "Solv",
+  "description": "Highlighting, editing support and a run command for the Solv language",
+  "version": "0.1.0",
+  "publisher": "goutham-ar",
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Programming Languages"],
+  "main": "./extension.js",
+  "files": ["extension.js", "language-configuration.json", "syntaxes"],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Running a file needs a trusted workspace.",
+      "restrictedConfigurations": ["solv.path"]
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "solv",
+        "aliases": ["Solv"],
+        "extensions": [".slv"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      { "language": "solv", "scopeName": "source.solv", "path": "./syntaxes/solv.tmLanguage.json" }
+    ],
+    "configurationDefaults": {
+      "[solv]": { "editor.tabSize": 2, "editor.insertSpaces": true }
+    },
+    "configuration": {
+      "title": "Solv",
+      "properties": {
+        "solv.path": {
+          "type": "string",
+          "default": "solv",
+          "scope": "machine-overridable",
+          "description": "The solv binary that runs your files. A name is looked up in your PATH, and ~ means your home folder."
+        }
+      }
+    },
+    "commands": [
+      { "command": "solv.run", "title": "Run File", "category": "Solv", "icon": "$(play)", "enablement": "editorLangId == solv && isWorkspaceTrusted" }
+    ],
+    "menus": {
+      "editor/title/run": [{ "command": "solv.run", "when": "editorLangId == solv" }]
+    }
+  }
+}
