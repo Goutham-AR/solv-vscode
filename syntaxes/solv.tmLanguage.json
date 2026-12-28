@@ -3,10 +3,18 @@
   "scopeName": "source.solv",
   "patterns": [
     { "name": "comment.line.double-slash.solv", "match": "//.*$" },
-    { "name": "string.quoted.double.solv", "begin": "\"", "end": "\"" },
-    { "name": "constant.numeric.solv", "match": "\\b\\d+(\\.\\d+)?" },
     {
-      "match": "\\b(def)\\s+(?!(?:and|def|else|false|for|if|in|match|needs|nil|or|return|struct|true|while)\\b)(?:([A-Za-z_]\\w*)\\s*\\.\\s*)?([A-Za-z_]\\w*)(?=\\s*\\()",
+      "name": "string.quoted.double.solv",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        { "name": "constant.character.escape.solv", "match": "\\\\(?:[ntr\\\\\"]|u\\{[0-9A-Fa-f]{1,6}\\})" },
+        { "name": "invalid.illegal.escape.solv", "match": "\\\\." }
+      ]
+    },
+    { "name": "constant.numeric.solv", "match": "\\b\\d+(?:\\.\\d+)?(?:[eE][-+]?\\d+)?" },
+    {
+      "match": "\\b(def)\\s+(?!(?:and|as|break|continue|def|else|enum|false|for|if|in|match|needs|nil|or|pub|return|struct|true|use|while)\\b)(?:([A-Za-z_]\\w*)\\s*\\.\\s*)?([A-Za-z_]\\w*)(?=\\s*[(<])",
       "captures": {
         "1": { "name": "storage.type.function.solv" },
         "2": { "name": "entity.name.type.solv" },
@@ -14,16 +22,29 @@
       }
     },
     {
-      "match": "\\b(struct)\\s+(?!(?:and|def|else|false|for|if|in|match|needs|nil|or|return|struct|true|while)\\b)([A-Za-z_]\\w*)",
+      "match": "\\b(struct|enum)\\s+(?!(?:and|as|break|continue|def|else|enum|false|for|if|in|match|needs|nil|or|pub|return|struct|true|use|while)\\b)([A-Za-z_]\\w*)",
       "captures": {
         "1": { "name": "storage.type.solv" },
         "2": { "name": "entity.name.type.solv" }
       }
     },
-    { "name": "storage.type.solv", "match": "\\b(def|struct)\\b" },
-    { "name": "keyword.control.solv", "match": "\\b(if|else|match|for|in|while|return|needs)\\b" },
+    {
+      "comment": "A name written as a type, like Shape or shapes.Circle, after : -> [ { or <. Other names there can be values, as in {\"a\": count}.",
+      "match": "(->|[:\\[{<])(\\s*(?:[\\[{(<]\\s*)*)(?:([A-Za-z_]\\w*)\\s*(\\.)\\s*)?([A-Z]\\w*)",
+      "captures": {
+        "1": { "patterns": [{ "include": "#operator" }] },
+        "3": { "name": "variable.other.solv" },
+        "5": { "name": "entity.name.type.solv" }
+      }
+    },
+    { "name": "storage.type.solv", "match": "\\b(def|struct|enum)\\b" },
+    { "name": "keyword.control.solv", "match": "\\b(if|else|match|for|in|while|return|needs|break|continue)\\b" },
+    { "name": "keyword.control.import.solv", "match": "\\b(use|as)\\b" },
+    { "name": "storage.modifier.solv", "match": "\\bpub\\b" },
     { "name": "keyword.operator.logical.solv", "match": "\\b(and|or)\\b" },
     { "name": "constant.language.solv", "match": "\\b(true|false|nil)\\b" },
+    { "name": "variable.language.self.solv", "match": "\\bself\\b" },
+    { "name": "support.type.primitive.solv", "match": "\\b(number|string|bool|any)\\b" },
     { "name": "variable.language.wildcard.solv", "match": "\\b_(?=\\s*(=>|if\\b))" },
     {
       "match": "\\.\\s*([A-Za-z_]\\w*)(?=\\s*\\()",
@@ -32,6 +53,9 @@
     { "name": "support.function.builtin.solv", "match": "\\b(print|push|len|has)(?=\\s*\\()" },
     { "name": "entity.name.function.call.solv", "match": "\\b[A-Za-z_]\\w*(?=\\s*\\()" },
     { "name": "variable.other.solv", "match": "\\b[A-Za-z_]\\w*" },
-    { "name": "keyword.operator.solv", "match": "=>|\\.\\.=?|[=!<>]=|[-+*/!=<>|]" }
-  ]
+    { "include": "#operator" }
+  ],
+  "repository": {
+    "operator": { "name": "keyword.operator.solv", "match": "=>|->|\\.\\.=?|[=!<>]=|[-+*/%!=<>|?]" }
+  }
 }
